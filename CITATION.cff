@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software, dataset analyses, or the audit_split tool, please cite our paper as below."
+authors: &authors
+  - family-names: "Nguyen"
+    given-names: "Chuong Nguyen"
+    orcid: "https://orcid.org/0009-0009-3044-4298"
+  - family-names: "Tran"
+    given-names: "An Quoc"
+  - family-names: "Nguyen"
+    given-names: "Sang Phuoc"
+  - family-names: "Le"
+    given-names: "Thien Viet Hoang"
+  - family-names: "Nguyen"
+    given-names: "Thieu Gia"
+  - family-names: "Vu"
+    given-names: "Sang Ngoc Thanh"
+    orcid: "https://orcid.org/0000-0001-6973-0499"
+title: "What a Family-Disjoint Ransomware Benchmark Measures: Collection Shift, Validation Gaps and the Published Detector"
+version: 1.0.0
+date-released: 2026-10-24
+repository-code: "https://github.com/icip9221/ransomware-benchmark-audit"
+keywords:
+  - "ransomware detection"
+  - "benchmark validity"
+  - "family-disjoint evaluation"
+  - "dataset shift"
+  - "collection-batch effects"
+  - "static malware analysis"
+preferred-citation:
+  type: article
+  status: submitted
+  authors: *authors
+  title: "What a Family-Disjoint Ransomware Benchmark Measures: Collection Shift, Validation Gaps and the Published Detector"
+  journal: "Journal of Information Security and Applications"
+  publisher:
+    name: "Elsevier"
+  year: 2026

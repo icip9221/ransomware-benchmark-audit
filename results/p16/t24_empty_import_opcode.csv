@@ -1,0 +1,10 @@
+view,group,n,median_total,iqr_lo,iqr_hi,median_nonzero,min_nonzero,frac_all_zero_rows
+3gram,empty_import_ransomware,48,17930.5,17676.75,42713.0,528.5,383,0.0
+3gram,other_ransomware,337,194327.0,64029.0,463992.0,915.0,392,0.0
+3gram,benign,133,122664.0,70167.0,237894.0,975.0,300,0.0
+4gram,empty_import_ransomware,48,14170.5,13906.0,32868.75,456.0,200,0.0
+4gram,other_ransomware,337,134995.0,25802.0,286547.0,691.0,264,0.0
+4gram,benign,133,25079.0,15122.0,64536.0,758.0,149,0.0
+5gram,empty_import_ransomware,48,10351.5,10057.0,19442.0,385.0,139,0.0
+5gram,other_ransomware,337,92040.0,17612.0,170986.0,543.0,75,0.0
+5gram,benign,133,10858.0,8063.0,46887.0,501.0,100,0.0

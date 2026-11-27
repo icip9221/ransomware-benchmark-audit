@@ -1,0 +1,8 @@
+{
+  "tag": "_min10",
+  "min_family": 10,
+  "holdout_only": true,
+  "common_prior": 0.10774035244256079,
+  "wall_minutes": 20.521116412549357,
+  "n_holdout_fits": 70
+}

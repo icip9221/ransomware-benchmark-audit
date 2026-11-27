@@ -1,0 +1,21 @@
+{
+  "seed": 20261023,
+  "repeats": 5,
+  "n_held": 15,
+  "models": [
+    "rf",
+    "lightgbm",
+    "logreg"
+  ],
+  "n_seeds": 2,
+  "common_prior": 0.09348441926345609,
+  "meta": {
+    "n_big": 132,
+    "n_both": 54,
+    "n_emerging": 10,
+    "benign_a": 6400,
+    "benign_b": 1600,
+    "benign_later": 1600
+  },
+  "wall_minutes": 178.10054300696666
+}

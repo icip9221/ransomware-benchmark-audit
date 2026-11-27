@@ -1,0 +1,6 @@
+view,model,partial_spearman_4controls
+header,knn,-0.3416954697601563
+header,lightgbm,-0.2625133437780958
+header,linsvc,0.38171721057175556
+header,logreg,0.3988135407797042
+header,rf,-0.15632015899085974

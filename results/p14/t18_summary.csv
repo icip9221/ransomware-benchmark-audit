@@ -1,0 +1,10 @@
+quantity,value
+"Median raw Spearman(wave score, ransomware score)",-0.06591455539130879
+Median PARTIAL Spearman (entropy/size/sections removed),0.08876724242891326
+Cells with |partial Spearman| > 0.1,18.0
+Cells total,20.0
+"Median wave score, caught ransomware",0.06798671341747436
+"Median wave score, missed ransomware",0.09420206505262116
+Median difference (missed - caught),0.007944573614969065
+"Median Spearman(family mean wave, family recall)",-0.16484611318151687
+Control: RW train-vs-test separation by the wave model (median),0.4342511838113011

@@ -1,0 +1,2 @@
+view,model,filter,n_removed_train,median_mcc_before,median_mcc_after,delta_mcc,n_rounds_before,n_rounds_after
+header,lightgbm,mfs,52,0.956308645212552,0.9514503025868224,-0.004858342625729595,1250,1250

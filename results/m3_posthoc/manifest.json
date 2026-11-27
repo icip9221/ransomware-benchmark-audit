@@ -1,0 +1,2252 @@
+{
+  "primary_m3": {
+    "ran_once": true,
+    "commit": "b024d2b",
+    "results": "results/m3_results.csv",
+    "manifest": "results/m3_manifest.json",
+    "note": "The primary M3 evaluation ran exactly once. Entries below are post-hoc analyses that re-evaluate on the test set with the already-locked configuration; none of them informed model or parameter selection."
+  },
+  "analyses": [
+    {
+      "name": "p61_threshold_decomposition",
+      "purpose": "Decompose the M1->M3 MCC gap into irreducible ranking loss vs recoverable decision-threshold misplacement, by sweeping the threshold on M3 scores that were already saved by the single primary M3 run. The oracle-threshold column uses test labels and is an upper bound only.",
+      "config_used": {
+        "filter": "none",
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        },
+        "source": "results/m3_predictions.csv"
+      },
+      "outputs": [
+        "results/m3_posthoc/p61_threshold_decomposition.csv"
+      ],
+      "timestamp_utc": "2026-09-11T13:36:21.960923+00:00",
+      "git_commit": "41ed78f80bf461d50a8f63765a273d22c25a42bc",
+      "used_for_model_selection": false,
+      "notes": "No model was refitted; reads results/m3_predictions.csv produced by the one primary M3 run.",
+      "run_index": 1,
+      "migration_note": "Recorded under the Phase 6 replace-by-name manifest; run_index=1 assigned retroactively (audit B6). Absence of timestamped duplicate output files in results/m3_posthoc/ is the only evidence this analysis ran once."
+    },
+    {
+      "name": "p62_header_ablation",
+      "purpose": "Ablate audit-flagged shortcut column groups (ARCH, SURVIVOR) from the header view and re-evaluate header+{rf,lightgbm} on the test set, to check whether header's strong M3 result depends on collection-batch artifacts. Column groups were fixed in advance from docs/eda_conclusions.md, not chosen from importance or test scores.",
+      "config_used": {
+        "view": "header",
+        "models": [
+          "rf",
+          "lightgbm"
+        ],
+        "filter": "none",
+        "seeds": 10,
+        "ARCH": [
+          "Machine",
+          "Magic",
+          "SizeOfOptionalHeader",
+          "MajorOperatingSystemVersion",
+          "MinorOperatingSystemVersion",
+          "MajorSubsystemVersion",
+          "MinorSubsystemVersion",
+          "BaseOfData",
+          "ImageBase"
+        ],
+        "SURVIVOR": [
+          "RESOURCE_Size",
+          "MajorImageVersion"
+        ],
+        "locked_params": {
+          "m": 2,
+          "tau": 0.1,
+          "delta": 0.05,
+          "k": 60,
+          "median_mcc_at_best_m": 0.7798,
+          "mcc_by_m": {
+            "1": 0.7773,
+            "2": 0.7798,
+            "3": 0.7694,
+            "5": 0.7609,
+            "8": 0.7609,
+            "12": 0.7609
+          },
+          "n_rows_used": 1500
+        }
+      },
+      "outputs": [
+        "results/m3_posthoc/p62_header_ablation.csv"
+      ],
+      "timestamp_utc": "2026-09-11T13:59:05.831197+00:00",
+      "git_commit": "8fad700a9c39544061f43d5cff83ef0098a67247",
+      "used_for_model_selection": false,
+      "notes": "Models retrained on train only; test used once per configuration for scoring.",
+      "run_index": 1,
+      "migration_note": "Recorded under the Phase 6 replace-by-name manifest; run_index=1 assigned retroactively (audit B6). Absence of timestamped duplicate output files in results/m3_posthoc/ is the only evidence this analysis ran once."
+    },
+    {
+      "name": "p61b_batch_vs_family_shift",
+      "purpose": "Separate collection-batch shift from family shift in the M1->M3 gap by training diagnostic domain classifiers (train-batch vs test-batch) on goodware, which has no families, and on ransomware. No detector is trained or selected; the locked configuration is untouched.",
+      "config_used": {
+        "views": [
+          "header",
+          "entropy",
+          "imported_dll",
+          "function_call"
+        ],
+        "seed": 0,
+        "cv": "StratifiedKFold(5, shuffle, seed)",
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/m3_posthoc/p61b_domain_shift.csv"
+      ],
+      "timestamp_utc": "2026-09-11T14:51:18.937281+00:00",
+      "git_commit": "ca97cab64a31c2259b389f225caa24bb96d7b0f5",
+      "used_for_model_selection": false,
+      "notes": "Diagnostic only: the classifiers predict which collection batch a sample came from.",
+      "run_index": 1,
+      "migration_note": "Recorded under the Phase 6 replace-by-name manifest; run_index=1 assigned retroactively (audit B6). Absence of timestamped duplicate output files in results/m3_posthoc/ is the only evidence this analysis ran once."
+    },
+    {
+      "name": "p67_empty_split",
+      "purpose": "Split the M3 test set into samples whose imported_dll AND function_call vectors are both entirely zero (static extraction failure) versus the rest, and report recall/FPR for each group, to show how much of the reported score is decided by rows carrying no signal.",
+      "config_used": {
+        "configs": [
+          [
+            "imported_dll",
+            "knn"
+          ],
+          [
+            "function_call",
+            "knn"
+          ]
+        ],
+        "filters": [
+          "none",
+          "mfs",
+          "chi2_topk"
+        ],
+        "seed": 0,
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/m3_posthoc/p67_empty_split.csv"
+      ],
+      "timestamp_utc": "2026-09-11T15:03:39.339181+00:00",
+      "git_commit": "3a0504129a6d1b47d529e02d1638d92002fc9a9d",
+      "used_for_model_selection": false,
+      "notes": "Reads saved M3 predictions; nothing refitted.",
+      "run_index": 1,
+      "migration_note": "Recorded under the Phase 6 replace-by-name manifest; run_index=1 assigned retroactively (audit B6). Absence of timestamped duplicate output files in results/m3_posthoc/ is the only evidence this analysis ran once."
+    },
+    {
+      "name": "p65_combined4",
+      "purpose": "Evaluate the stacked four-view representation on the test set under the locked per-view MFS parameters, to see whether filtering still matters and whether stacking narrows the M1->M3 gap.",
+      "config_used": {
+        "view": "combined4",
+        "filters": [
+          "none",
+          "mfs",
+          "chi2_topk",
+          "l1_lr",
+          "oracle_a"
+        ],
+        "topk_budget": 746,
+        "seeds": 10,
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/m3_posthoc/p65_combined4.csv"
+      ],
+      "timestamp_utc": "2026-09-11T15:48:40.287020+00:00",
+      "git_commit": "2be0fedd998109b2cad84429a7b35792bc762cbc",
+      "used_for_model_selection": false,
+      "notes": "MFS applied per sub-view block with that block's locked m; dense blocks scaled with BlockMaxAbsScaler (sparse-safe stand-in for MinMaxScaler).",
+      "run_index": 1,
+      "migration_note": "Recorded under the Phase 6 replace-by-name manifest; run_index=1 assigned retroactively (audit B6). Absence of timestamped duplicate output files in results/m3_posthoc/ is the only evidence this analysis ran once."
+    },
+    {
+      "name": "t2_combined4_ablation",
+      "run_index": 1,
+      "purpose": "Ablate pre-registered artifact/batch column groups from combined4 and re-evaluate combined4 x {none, l1_lr} x {rf, lightgbm} on the test set once per group, to test the P6.5 claim that combined4+l1_lr+rf does not depend on the identified artifact columns.",
+      "config_used": {
+        "view": "combined4",
+        "filters": [
+          "none",
+          "l1_lr"
+        ],
+        "models": [
+          "rf",
+          "lightgbm"
+        ],
+        "seeds": 10,
+        "topk_budget": 746,
+        "exclusion_groups": {
+          "minus_ARTIFACT": [
+            "header:Machine",
+            "header:Magic",
+            "header:SizeOfOptionalHeader",
+            "header:MajorOperatingSystemVersion",
+            "header:MinorOperatingSystemVersion",
+            "header:MajorSubsystemVersion",
+            "header:MinorSubsystemVersion",
+            "header:BaseOfData",
+            "header:ImageBase",
+            "header:RESOURCE_Size",
+            "header:MajorImageVersion",
+            "header:DEBUG_VA",
+            "header:DEBUG_Size"
+          ],
+          "minus_BATCH20": [
+            "header:DEBUG_VA",
+            "header:DEBUG_Size",
+            "header:RESOURCE_Size",
+            "header:DllCharacteristics",
+            "header:SECURITY_VA",
+            "entropy:Overlay",
+            "entropy:Total",
+            "entropy:Header",
+            "entropy:.text",
+            "entropy:.rsrc",
+            "imported_dll:msvcrt.dll",
+            "imported_dll:comctl32.dll",
+            "imported_dll:oleaut32.dll",
+            "imported_dll:ntdll.dll",
+            "imported_dll:comdlg32.dll",
+            "function_call:_cexit",
+            "function_call:exitwindowsex",
+            "function_call:setfilepointer",
+            "function_call:exit",
+            "function_call:_initterm"
+          ],
+          "minus_BOTH": [
+            "entropy:.rsrc",
+            "entropy:.text",
+            "entropy:Header",
+            "entropy:Overlay",
+            "entropy:Total",
+            "function_call:_cexit",
+            "function_call:_initterm",
+            "function_call:exit",
+            "function_call:exitwindowsex",
+            "function_call:setfilepointer",
+            "header:BaseOfData",
+            "header:DEBUG_Size",
+            "header:DEBUG_VA",
+            "header:DllCharacteristics",
+            "header:ImageBase",
+            "header:Machine",
+            "header:Magic",
+            "header:MajorImageVersion",
+            "header:MajorOperatingSystemVersion",
+            "header:MajorSubsystemVersion",
+            "header:MinorOperatingSystemVersion",
+            "header:MinorSubsystemVersion",
+            "header:RESOURCE_Size",
+            "header:SECURITY_VA",
+            "header:SizeOfOptionalHeader",
+            "imported_dll:comctl32.dll",
+            "imported_dll:comdlg32.dll",
+            "imported_dll:msvcrt.dll",
+            "imported_dll:ntdll.dll",
+            "imported_dll:oleaut32.dll"
+          ]
+        },
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/m3_posthoc/t2_combined4_ablation.csv"
+      ],
+      "timestamp_utc": "2026-09-11T20:02:58.548298+00:00",
+      "git_commit": "e58ebc415ff4c413a63782cddf5ad01f101efef7",
+      "used_for_model_selection": false,
+      "notes": "Groups fixed before running: ARCH/SURVIVOR from docs/eda_conclusions.md via P6.2, DEBUG_* from the goodware-only batch importance (V5), BATCH20 = top-5 goodware-batch columns per view (p61b). Step order legacy (BlockMaxAbsScaler then selector) as in P6.5 for comparability."
+    },
+    {
+      "name": "t4_empty_shortcut",
+      "run_index": 1,
+      "purpose": "Causal test of the 'all-zero DLL/API vector => ransomware' shortcut: drop the 52 all-zero train rows, refit filter=none models on 4 views, score the untouched 518-sample test set once, and report recall separately on the 48 all-zero test samples vs the 470 others.",
+      "config_used": {
+        "views": [
+          "imported_dll",
+          "function_call",
+          "header",
+          "entropy"
+        ],
+        "models": [
+          "rf",
+          "lightgbm",
+          "logreg"
+        ],
+        "filter": "none",
+        "seeds": 10,
+        "n_train_after_drop": 2105,
+        "dropped_train_ids": [
+          10013,
+          10026,
+          10876,
+          11061,
+          20057,
+          20100,
+          20106,
+          20118,
+          20123,
+          20183,
+          20285,
+          20289,
+          20292,
+          20293,
+          20383,
+          20388,
+          20390,
+          20395,
+          20396,
+          20405,
+          20420,
+          20457,
+          20460,
+          20465,
+          20476,
+          20478,
+          20482,
+          20486,
+          20488,
+          20490,
+          20492,
+          20503,
+          20562,
+          20710,
+          20762,
+          20773,
+          20803,
+          20809,
+          20810,
+          20820,
+          20823,
+          20824,
+          20836,
+          20839,
+          20846,
+          20849,
+          20898,
+          20924,
+          20931,
+          20969,
+          21004,
+          21008
+        ],
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/m3_posthoc/t4_empty_shortcut.csv"
+      ],
+      "timestamp_utc": "2026-09-11T20:28:31.063565+00:00",
+      "git_commit": "dfd95da963776c6f1517a01eb11ac7566887fc25",
+      "used_for_model_selection": false,
+      "notes": "Test set unchanged; only train rows removed. Same 85/15 val split rule as the primary M3."
+    },
+    {
+      "name": "t5_header_debug_ablation",
+      "run_index": 1,
+      "purpose": "Ablate DEBUG_VA/DEBUG_Size (the strongest goodware-batch columns of header, identified on goodware only) alone and with SURVIVOR, and re-evaluate header+{rf,lightgbm} on the test set once per configuration.",
+      "config_used": {
+        "view": "header",
+        "models": [
+          "rf",
+          "lightgbm"
+        ],
+        "filter": "none",
+        "seeds": 10,
+        "configs": {
+          "minus_DEBUG": [
+            "DEBUG_VA",
+            "DEBUG_Size"
+          ],
+          "minus_DEBUG_SURVIVOR": [
+            "DEBUG_VA",
+            "DEBUG_Size",
+            "RESOURCE_Size",
+            "MajorImageVersion"
+          ]
+        },
+        "locked_params": {
+          "m": 2,
+          "tau": 0.1,
+          "delta": 0.05,
+          "k": 60,
+          "median_mcc_at_best_m": 0.7798,
+          "mcc_by_m": {
+            "1": 0.7773,
+            "2": 0.7798,
+            "3": 0.7694,
+            "5": 0.7609,
+            "8": 0.7609,
+            "12": 0.7609
+          },
+          "n_rows_used": 1500
+        }
+      },
+      "outputs": [
+        "results/m3_posthoc/t5_header_debug_ablation.csv"
+      ],
+      "timestamp_utc": "2026-09-11T20:34:22.435607+00:00",
+      "git_commit": "673b1a3f5de8361d4a3c5274c5bbcadfe34c3f8c",
+      "used_for_model_selection": false,
+      "notes": "Complements P6.2 (ARCH/SURVIVOR). Column choice pre-registered in docs/quyet-dinh-sau-kiem-toan-va-phase7.md."
+    },
+    {
+      "name": "t6_m3_full_train_refit",
+      "run_index": 1,
+      "purpose": "Protocol sensitivity (audit B7): refit scaler+classifier on all 2157 train rows (threshold still from the 85/15 split) and score the test set once, filter none, 20 (view, model) combinations, to quantify how much the primary M3 (fit on 1833 rows) is affected.",
+      "config_used": {
+        "views": [
+          "header",
+          "imported_dll",
+          "function_call",
+          "entropy"
+        ],
+        "models": [
+          "logreg",
+          "linsvc",
+          "knn",
+          "rf",
+          "lightgbm"
+        ],
+        "filter": "none",
+        "seeds": 10,
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/m3_posthoc/t6_m3_full_train_refit.csv"
+      ],
+      "timestamp_utc": "2026-09-11T20:59:03.040049+00:00",
+      "git_commit": "3aaff9403f9317ae8b21f0c9030158cce23e0d2f",
+      "used_for_model_selection": false,
+      "notes": "Sensitivity analysis only; the primary M3 numbers remain the reported ones."
+    },
+    {
+      "name": "t9_residual_batch",
+      "run_index": 1,
+      "purpose": "Second-audit A2: measure how much train/test collection-batch signal the combined4 columns still carry after the 30 pre-registered artifact columns are removed, including the exact L1-LR-selected feature set the recommended LightGBM configuration sees. Goodware only: no ransomware row, no family and no detector label is involved; no detector is fitted.",
+      "config_used": {
+        "view": "combined4",
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "column_sets": {
+          "full_11086": 11086,
+          "minus_BOTH": 11056,
+          "l1_full": 428,
+          "l1_minus_BOTH": 301
+        },
+        "n_perm": 200,
+        "prep_seed": 0,
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p8/t9_residual_batch.csv",
+        "results/p8/t9_residual_batch_null.csv"
+      ],
+      "timestamp_utc": "2026-09-15T04:30:38.512006+00:00",
+      "git_commit": "f3d7a49464e20cec6af7cc7873f484db20908bf9",
+      "used_for_model_selection": false,
+      "notes": "Exclusion group and protocol pre-registered; decides whether the LightGBM configuration may be described as artifact-independent (audit finding: it may not be, unless residual batch separability is at the null)."
+    },
+    {
+      "name": "t10_ablation_null",
+      "run_index": 1,
+      "purpose": "Second-audit A1: pre-registered random-column-drop null for the T2 artifact ablation. Drops 30 random columns with minus_BOTH's per-block counts, 50 draws under each of two nulls (uniform, document-frequency-matched), combined4 + l1_lr + {rf, lightgbm} x 10 seeds, to test whether the observed RF collapse is specific to the artifact columns or is generic instability under feature-set perturbation.",
+      "config_used": {
+        "view": "combined4",
+        "filter": "l1_lr",
+        "models": [
+          "rf",
+          "lightgbm"
+        ],
+        "n_draws_per_null": 50,
+        "nulls": [
+          "uniform",
+          "df_matched"
+        ],
+        "seeds": 10,
+        "draw_seed": 20260915,
+        "prep_seed": 0,
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p8/t10_ablation_null.csv",
+        "results/p8/t10_ablation_null_summary.csv"
+      ],
+      "timestamp_utc": "2026-09-15T05:01:35.963779+00:00",
+      "git_commit": "f3d7a49464e20cec6af7cc7873f484db20908bf9",
+      "used_for_model_selection": false,
+      "notes": "Control only; no configuration is selected from this output. The observed T2/P6.5 values are read from the frozen artifacts, not recomputed. N_DRAWS and the decision rule were fixed before the run (see module docstring)."
+    },
+    {
+      "name": "t16_ablation_curve",
+      "run_index": 1,
+      "purpose": "Phase 13 / work package 2: the ablation curve. Six column-removal configurations (nothing; the 30 pre-registered artifact columns; three progressively larger supersets; every import-derived column) x {rf, logreg, knn} x 10 seeds on combined4 + l1_lr, each scored on the held-out set, against size-matched random nulls of 100 draws at removal sizes 10/30/50.",
+      "config_used": {
+        "view": "combined4",
+        "filter": "l1_lr",
+        "models": [
+          "rf",
+          "logreg",
+          "knn"
+        ],
+        "seeds": 10,
+        "null_draws_per_size": 100,
+        "null_sizes": [
+          10,
+          30,
+          50
+        ],
+        "prep_seed": 0,
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p13/t16_configs.csv",
+        "results/p13/t16_null.csv",
+        "results/p13/t16_summary.csv",
+        "results/p13/t16_wave_ranking.csv",
+        "results/p13/t16_batch_null_pvalues.csv"
+      ],
+      "timestamp_utc": "2026-09-17T14:18:55+00:00",
+      "git_commit": "71e8d8fc8c9eadab0715e63691e6f80d5794e4f6",
+      "used_for_model_selection": false,
+      "notes": "Control and ablation only; no configuration is selected from it. t16_batch_null_pvalues.csv was computed later (commit 427ca46) by re-reading t16_null.csv, not by a second refit. Added retroactively on 2026-09-17 (commit b28c67b) during a README audit that found this analysis refits on the held-out set but never called effdim.posthoc.record(). The timestamp and git_commit are the real ones, recovered from the output file mtimes and the commit that first added those outputs; they are not the moment this entry was written. The script has since been fixed to register itself. Counting this entry, the manifest is again a complete record of refits."
+    },
+    {
+      "name": "t17_import_shortcut",
+      "run_index": 1,
+      "purpose": "Phase 13 / work package 3, --ablation mode: refit three of T16's configurations (nothing removed; the 30 artifact columns; every import-derived column) x {rf, logreg, knn} x 10 seeds, storing per-sample predictions, to test whether the 48 import-less held-out samples are still caught when no import feature survives.",
+      "config_used": {
+        "view": "combined4",
+        "filter": "l1_lr",
+        "models": [
+          "rf",
+          "logreg",
+          "knn"
+        ],
+        "seeds": 10,
+        "configs": [
+          "A0_none",
+          "A1_artifact30",
+          "A5_imports"
+        ],
+        "prep_seed": 0,
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p13/t17_ablation_recall.csv"
+      ],
+      "timestamp_utc": "2026-09-17T14:36:17+00:00",
+      "git_commit": "427ca46c0ed2256fce674a5af3df9bc701ff41d9",
+      "used_for_model_selection": false,
+      "notes": "Only the --ablation path refits. The default t17 path (t17_contingency/recall_by_config/scores/summary, commit de9fc1c) re-reads results/m3_predictions.csv and fits nothing, so it is a re-read, not a refit, and is listed as such in the paper's Appendix B. Added retroactively on 2026-09-17 (commit b28c67b) during a README audit that found this analysis refits on the held-out set but never called effdim.posthoc.record(). The timestamp and git_commit are the real ones, recovered from the output file mtimes and the commit that first added those outputs; they are not the moment this entry was written. The script has since been fixed to register itself. Counting this entry, the manifest is again a complete record of refits."
+    },
+    {
+      "name": "t18_wave_transfer",
+      "run_index": 1,
+      "purpose": "Phase 14 / work package 1: fit the benign-only collection-batch classifier (MaxAbsScaler + RandomForest, 300 trees) on train-benign vs test-benign rows, then score held-out ransomware with it to test whether the batch signal transfers to detector errors. Includes an off-manifold control.",
+      "config_used": {
+        "view": "combined4",
+        "batch_clf": "RandomForestClassifier(n_estimators=300, class_weight=balanced)",
+        "scaler": "MaxAbsScaler",
+        "seed": 0,
+        "labels_used": "benign build membership only",
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p14/t18_summary.csv",
+        "results/p14/t18_correlation.csv",
+        "results/p14/t18_errors.csv",
+        "results/p14/t18_by_family.csv",
+        "results/p14/t18_controls.csv"
+      ],
+      "timestamp_utc": "2026-09-17T14:58:00+00:00",
+      "git_commit": "c8cd2611f744957deca6e6a5bf87a52f2996a24b",
+      "used_for_model_selection": false,
+      "notes": "No ransomware detector is refitted and no held-out ransomware label is used for fitting; the model that is fitted uses held-out benign rows, exactly as t9_residual_batch does, which is why it is registered on the same footing. Added retroactively on 2026-09-17 (commit b28c67b) during a README audit that found this analysis refits on the held-out set but never called effdim.posthoc.record(). The timestamp and git_commit are the real ones, recovered from the output file mtimes and the commit that first added those outputs; they are not the moment this entry was written. The script has since been fixed to register itself. Counting this entry, the manifest is again a complete record of refits."
+    },
+    {
+      "name": "t18_wave_transfer",
+      "run_index": 2,
+      "purpose": "Same as run_index 1, re-run with --deep to add the quintile breakdown and the four-control partial correlation.",
+      "config_used": {
+        "view": "combined4",
+        "batch_clf": "RandomForestClassifier(n_estimators=300, class_weight=balanced)",
+        "scaler": "MaxAbsScaler",
+        "seed": 0,
+        "deep": true,
+        "labels_used": "benign build membership only",
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p14/t18_quintiles.csv",
+        "results/p14/t18_partial_4controls.csv",
+        "results/p14/t18_summary.csv",
+        "results/p14/t18_correlation.csv",
+        "results/p14/t18_errors.csv",
+        "results/p14/t18_by_family.csv",
+        "results/p14/t18_controls.csv"
+      ],
+      "timestamp_utc": "2026-09-17T15:08:44+00:00",
+      "git_commit": "52357512fc76cc3bb7c33a601ec94cfde0cbdc74",
+      "used_for_model_selection": false,
+      "notes": "Second fit of the same benign-only batch classifier; the --deep run rewrote run 1's outputs, so their mtimes show this run. Recorded separately because the manifest counts touches, not files. Added retroactively on 2026-09-17 (commit b28c67b) during a README audit that found this analysis refits on the held-out set but never called effdim.posthoc.record(). The timestamp and git_commit are the real ones, recovered from the output file mtimes and the commit that first added those outputs; they are not the moment this entry was written. The script has since been fixed to register itself. Counting this entry, the manifest is again a complete record of refits."
+    },
+    {
+      "name": "t19_batch_perm",
+      "run_index": 1,
+      "purpose": "Re-run the benign-only collection-batch test with 2 permutations instead of 199, so the reported p-value is no longer pinned at the floor of its own resolution. Fits MaxAbsScaler + RandomForest(300) under 5-fold cross_val_predict on train-benign vs test-benign rows, per view.",
+      "config_used": {
+        "views": [
+          "header",
+          "entropy",
+          "imported_dll",
+          "function_call"
+        ],
+        "scaler": "MaxAbsScaler",
+        "clf": "RandomForestClassifier(n_estimators=300, class_weight=balanced)",
+        "cv": "StratifiedKFold(5, shuffle=True)",
+        "seed": 20260918,
+        "n_perm": 2,
+        "labels_used": "benign build membership only",
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "(discarded -- written to a scratch directory)"
+      ],
+      "timestamp_utc": "2026-09-17T16:58:45.801276+00:00",
+      "git_commit": "21cc540374c682cd3c8e28791b402b8bf97256ea",
+      "used_for_model_selection": false,
+      "notes": "TIMING RUN, output discarded. This was n_perm=2, run only to measure the per-permutation cost before deciding whether a longer run was worth it; it was written to a scratch directory, not to results/p15/, and no number from it appears anywhere. It is recorded because it genuinely fitted the batch classifier on held-out benign rows twelve times (4 views x [1 observed + 2 permuted]), and this manifest counts touches, not useful results. The decision it informed was not to run the longer version: see the note under Table 10 -- with 200 shuffles p is already at its resolution floor, and the informative quantity (observed 0.92-0.96 against a null that never exceeds 0.61) is unchanged by more shuffles. No ransomware label is used anywhere; the classifier separates the two collection builds using benign samples only. Nothing is selected from the output."
+    },
+    {
+      "name": "t20_batch_auroc_ci",
+      "run_index": 1,
+      "purpose": "Recover the cross-validated probabilities of the T5 benign-only batch-separability test (identical estimator, folds and seed) to attach a stratified bootstrap 95% CI to the batch AUROC of Table 4. Benign rows only; no detector fitted; no labels of ransomware families used.",
+      "config_used": {
+        "views": [
+          "header",
+          "entropy",
+          "imported_dll",
+          "function_call"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "estimator": "experiments.t5_debug_ablation_and_batch_null._clf",
+        "cv": "StratifiedKFold(5, shuffle=True, random_state=0)",
+        "n_boot": 2000,
+        "bootstrap_seed": 20260922,
+        "locked_params_untouched": true,
+        "locked": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p16/t20_batch_bootstrap.csv",
+        "results/p16/t20_batch_cv_probs.csv"
+      ],
+      "timestamp_utc": "2026-09-22T15:37:23.261336+00:00",
+      "git_commit": "251b6fc7ccbef773e267f1593dfa8bf18222d9ba",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R1. Reproduction of T5 observed AUROC asserted to 3 decimals before bootstrapping."
+    },
+    {
+      "name": "t18_wave_transfer",
+      "run_index": 3,
+      "purpose": "Phase 14 / work package 1: fit the benign-only collection-batch classifier on train-benign vs test-benign rows, then score held-out ransomware with it to test whether the batch signal transfers to detector errors, with an off-manifold control. Run with --deep (quintiles + four-control partial correlation).",
+      "config_used": {
+        "view": "combined4",
+        "scaler": "MaxAbsScaler",
+        "batch_clf": "RandomForestClassifier(n_estimators=300, class_weight=balanced)",
+        "seed": 20260918,
+        "deep": true,
+        "labels_used": "benign build membership only",
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p16/t18_replot/t18_summary.csv",
+        "results/p16/t18_replot/t18_correlation.csv",
+        "results/p16/t18_replot/t18_errors.csv",
+        "results/p16/t18_replot/t18_by_family.csv",
+        "results/p16/t18_replot/t18_controls.csv"
+      ],
+      "timestamp_utc": "2026-09-22T15:47:46.921006+00:00",
+      "git_commit": "251b6fc7ccbef773e267f1593dfa8bf18222d9ba",
+      "used_for_model_selection": false,
+      "notes": "No ransomware detector is refitted and no held-out ransomware label is used for fitting; the model that is fitted uses held-out benign rows, exactly as t9_residual_batch does, which is why it registers on the same footing."
+    },
+    {
+      "name": "t18_wave_transfer",
+      "run_index": 4,
+      "purpose": "Phase 14 / work package 1: fit the benign-only collection-batch classifier on train-benign vs test-benign rows, then score held-out ransomware with it to test whether the batch signal transfers to detector errors, with an off-manifold control. Run with --deep (quintiles + four-control partial correlation).",
+      "config_used": {
+        "view": "combined4",
+        "scaler": "MaxAbsScaler",
+        "batch_clf": "RandomForestClassifier(n_estimators=300, class_weight=balanced)",
+        "seed": 20260918,
+        "deep": true,
+        "labels_used": "benign build membership only",
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p16/t18_replot/t18_summary.csv",
+        "results/p16/t18_replot/t18_correlation.csv",
+        "results/p16/t18_replot/t18_errors.csv",
+        "results/p16/t18_replot/t18_by_family.csv",
+        "results/p16/t18_replot/t18_controls.csv"
+      ],
+      "timestamp_utc": "2026-09-22T15:48:42.326665+00:00",
+      "git_commit": "251b6fc7ccbef773e267f1593dfa8bf18222d9ba",
+      "used_for_model_selection": false,
+      "notes": "No ransomware detector is refitted and no held-out ransomware label is used for fitting; the model that is fitted uses held-out benign rows, exactly as t9_residual_batch does, which is why it registers on the same footing."
+    },
+    {
+      "name": "t22_audit_regression",
+      "run_index": 1,
+      "purpose": "Regression check that effdim.audit.benign_batch_separability reproduces the T5 benign-only batch AUROC (point estimates, no permutations) on the four views. Benign rows only; no detector; no family labels.",
+      "config_used": {
+        "views": [
+          "header",
+          "entropy",
+          "imported_dll",
+          "function_call"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "n_perm": 0,
+        "estimator": "effdim.audit.batch_estimator"
+      },
+      "outputs": [
+        "results/p16/t22_audit_regression.csv"
+      ],
+      "timestamp_utc": "2026-09-22T16:04:43.669558+00:00",
+      "git_commit": "e15db0ae1406faa0881774e7c744b07f2331ebf1",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R4."
+    },
+    {
+      "name": "t21_batch_perm_2000",
+      "run_index": 1,
+      "purpose": "Re-run the T5 benign-only batch-separability permutation null with 2000 label permutations (same estimator, folds and RNG; first 200 permutations identical to T5) to lower the p-value floor to 1/2001.",
+      "config_used": {
+        "views": [
+          "header",
+          "entropy",
+          "imported_dll"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "n_perm": 2000,
+        "estimator": "experiments.t5_debug_ablation_and_batch_null.batch_null",
+        "benign_only": true
+      },
+      "outputs": [
+        "results/p16/t21_batch_null_2000_a.csv",
+        "results/p16/t21_batch_null_2000_draws_a.csv"
+      ],
+      "timestamp_utc": "2026-09-22T16:37:32.257524+00:00",
+      "git_commit": "71fdaab0797b738e0ae5d141438f7cbdc9187933",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R2. results/p7/t5_batch_null.csv (200 permutations) left untouched."
+    },
+    {
+      "name": "t21_batch_perm_2000",
+      "run_index": 2,
+      "purpose": "Re-run the T5 benign-only batch-separability permutation null with 2000 label permutations (same estimator, folds and RNG; first 200 permutations identical to T5) to lower the p-value floor to 1/2001.",
+      "config_used": {
+        "views": [
+          "function_call"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "n_perm": 2000,
+        "estimator": "experiments.t5_debug_ablation_and_batch_null.batch_null",
+        "benign_only": true
+      },
+      "outputs": [
+        "results/p16/t21_batch_null_2000_b.csv",
+        "results/p16/t21_batch_null_2000_draws_b.csv"
+      ],
+      "timestamp_utc": "2026-09-22T19:33:56.942797+00:00",
+      "git_commit": "3813f4d20a073492144c507930cff75adcacc066",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R2. results/p7/t5_batch_null.csv (200 permutations) left untouched."
+    },
+    {
+      "name": "t24_empty_import_opcode",
+      "run_index": 1,
+      "purpose": "Descriptive opcode-n-gram profile (total count, nonzero n-grams, all-zero share, top-5 shares) of the 48 empty-import held-out ransomware samples against the other 337 held-out ransomware and the 133 benign files. Pure re-read of released features; no model fitted.",
+      "config_used": {
+        "views": [
+          "3gram",
+          "4gram",
+          "5gram"
+        ],
+        "groups": [
+          "empty_import_ransomware",
+          "other_ransomware",
+          "benign"
+        ]
+      },
+      "outputs": [
+        "results/p16/t24_empty_import_opcode.csv",
+        "results/p16/t24_empty_import_opcode_top5.csv"
+      ],
+      "timestamp_utc": "2026-09-23T11:16:34.058592+00:00",
+      "git_commit": "41f85bff8861c9aa14715541159216fc9f2745d4",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R8."
+    },
+    {
+      "name": "t23_ngram_batch",
+      "run_index": 1,
+      "purpose": "Benign-only collection-batch test (T5 protocol: RF 300 balanced / MaxAbs + L2 logistic, 5-fold, label permutations) on the three pre-selected opcode n-gram views, read directly from the CSVs as float64 log1p counts. Benign rows only; no detector; no family labels.",
+      "config_used": {
+        "views": [
+          "3gram"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "preprocessing": "log1p -> MaxAbs",
+        "n_perm": 2000,
+        "estimator": "effdim.audit.batch_estimator",
+        "loader": "direct CSV (ViewLoader int8 cast unsafe for counts)"
+      },
+      "outputs": [
+        "results/p16/t23_ngram_batch_3gram.csv",
+        "results/p16/t23_ngram_univariate_3gram.csv"
+      ],
+      "timestamp_utc": "2026-09-23T12:24:04.621145+00:00",
+      "git_commit": "e6ca55877a914ceda304f1c9fd3ace2c1adc7fbe",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R8."
+    },
+    {
+      "name": "t23_ngram_batch",
+      "run_index": 2,
+      "purpose": "Benign-only collection-batch test (T5 protocol: RF 300 balanced / MaxAbs + L2 logistic, 5-fold, label permutations) on the three pre-selected opcode n-gram views, read directly from the CSVs as float64 log1p counts. Benign rows only; no detector; no family labels.",
+      "config_used": {
+        "views": [
+          "4gram"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "preprocessing": "log1p -> MaxAbs",
+        "n_perm": 2000,
+        "estimator": "effdim.audit.batch_estimator",
+        "loader": "direct CSV (ViewLoader int8 cast unsafe for counts)"
+      },
+      "outputs": [
+        "results/p16/t23_ngram_batch_4gram.csv",
+        "results/p16/t23_ngram_univariate_4gram.csv"
+      ],
+      "timestamp_utc": "2026-09-23T13:13:49.433227+00:00",
+      "git_commit": "e6ca55877a914ceda304f1c9fd3ace2c1adc7fbe",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R8."
+    },
+    {
+      "name": "t23_ngram_batch",
+      "run_index": 3,
+      "purpose": "Benign-only collection-batch test (T5 protocol: RF 300 balanced / MaxAbs + L2 logistic, 5-fold, label permutations) on the three pre-selected opcode n-gram views, read directly from the CSVs as float64 log1p counts. Benign rows only; no detector; no family labels.",
+      "config_used": {
+        "views": [
+          "5gram"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "preprocessing": "log1p -> MaxAbs",
+        "n_perm": 2000,
+        "estimator": "effdim.audit.batch_estimator",
+        "loader": "direct CSV (ViewLoader int8 cast unsafe for counts)"
+      },
+      "outputs": [
+        "results/p16/t23_ngram_batch_5gram.csv",
+        "results/p16/t23_ngram_univariate_5gram.csv"
+      ],
+      "timestamp_utc": "2026-09-23T13:56:09.645398+00:00",
+      "git_commit": "e6ca55877a914ceda304f1c9fd3ace2c1adc7fbe",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R8."
+    },
+    {
+      "name": "t23_ngram_batch",
+      "run_index": 4,
+      "purpose": "Recover the cross-validated probabilities of the T23 opcode batch test (one fit per view/classifier, identical estimator and folds; AUROC asserted to reproduce the 2,000-permutation run) so bootstrap intervals can be attached without refitting. Benign rows only.",
+      "config_used": {
+        "views": [
+          "3gram",
+          "4gram",
+          "5gram"
+        ],
+        "normalise": "log1p",
+        "n_perm": 0
+      },
+      "outputs": [
+        "results/p16/t23_ngram_cv_probs.csv"
+      ],
+      "timestamp_utc": "2026-09-23T14:22:15.129290+00:00",
+      "git_commit": "a9d19f05dcf6200948accac4d34d2e2f9ee64abb",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R9."
+    },
+    {
+      "name": "t23_ngram_batch",
+      "run_index": 5,
+      "purpose": "Benign-only collection-batch test (T5 protocol: RF 300 balanced / MaxAbs + L2 logistic, 5-fold, label permutations) on the three pre-selected opcode n-gram views, read directly from the CSVs as float64 log1p counts. Benign rows only; no detector; no family labels.",
+      "config_used": {
+        "views": [
+          "3gram"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "preprocessing": "rowfreq -> MaxAbs",
+        "n_perm": 200,
+        "estimator": "effdim.audit.batch_estimator",
+        "loader": "direct CSV (ViewLoader int8 cast unsafe for counts)"
+      },
+      "outputs": [
+        "results/p16/t23_ngram_batch_3gram_rowfreq.csv",
+        "results/p16/t23_ngram_univariate_3gram_rowfreq.csv"
+      ],
+      "timestamp_utc": "2026-09-23T14:27:51.224980+00:00",
+      "git_commit": "a9d19f05dcf6200948accac4d34d2e2f9ee64abb",
+      "used_for_model_selection": false,
+      "notes": "Phase 16 R8."
+    },
+    {
+      "name": "t30_m3_selfirst",
+      "run_index": 1,
+      "purpose": "Peer review M7: official holdout re-evaluated for header and entropy with the selector-first pipeline and the corrected lock (configs/locked_selfirst.yaml), to replace the legacy scaler-first results as the primary analysis.",
+      "config_used": {
+        "header": {
+          "m": 1,
+          "tau": 0.1,
+          "delta": 0.05,
+          "k": 71
+        },
+        "entropy": {
+          "m": 1,
+          "tau": 0.1,
+          "delta": 0.05,
+          "k": 40
+        },
+        "legacy_order": false,
+        "seeds": 10,
+        "val_size": 0.15,
+        "val_seed": 0
+      },
+      "outputs": [
+        "results/m3_posthoc/t30_m3_selfirst.csv",
+        "results/m3_posthoc/t30_m3_selfirst_predictions.csv"
+      ],
+      "timestamp_utc": "2026-10-03T16:49:18.950396+00:00",
+      "git_commit": "2bfb1e8a763f435a9973b7c1f07466d7e4309770",
+      "used_for_model_selection": false,
+      "notes": "Same _run_view as M3; only the step order and the header lock differ. Not used for model selection."
+    },
+    {
+      "name": "t29_grouped_batch",
+      "run_index": 1,
+      "purpose": "Peer review M2: benign-only batch test (Table 4 estimators) re-run with exact-duplicate clusters and benign product lineage kept inside one fold, and on de-duplicated rows.",
+      "config_used": {
+        "views": [
+          "header",
+          "entropy",
+          "imported_dll",
+          "function_call"
+        ],
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "folds": 5,
+        "seed": 0,
+        "schemes": [
+          "row",
+          "dup",
+          "dup_prod",
+          "dedup"
+        ],
+        "n_perm": 200
+      },
+      "outputs": [
+        "results/p17/t29_grouped_batch.csv"
+      ],
+      "timestamp_utc": "2026-10-03T17:54:24.531975+00:00",
+      "git_commit": "2bfb1e8a763f435a9973b7c1f07466d7e4309770",
+      "used_for_model_selection": false,
+      "notes": "Benign rows only; no detector, no family label. Not used for model selection."
+    },
+    {
+      "name": "t31_ablation_null_ext",
+      "run_index": 1,
+      "purpose": "Peer review M9: T10's matched random-removal null extended from 50 to 500 draws per null (draws 0-49 reused from T10, draw 0 re-fitted as a reproduction check), combined4 + l1_lr + {rf, lightgbm} x 10 seeds.",
+      "config_used": {
+        "view": "combined4",
+        "filter": "l1_lr",
+        "models": [
+          "rf",
+          "lightgbm"
+        ],
+        "nulls": [
+          "uniform",
+          "df_matched"
+        ],
+        "n_draws_per_null": 500,
+        "draw_seed": 20260915,
+        "seeds": 10,
+        "locked_params": {
+          "header": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 60,
+            "median_mcc_at_best_m": 0.7798,
+            "mcc_by_m": {
+              "1": 0.7773,
+              "2": 0.7798,
+              "3": 0.7694,
+              "5": 0.7609,
+              "8": 0.7609,
+              "12": 0.7609
+            },
+            "n_rows_used": 1500
+          },
+          "imported_dll": {
+            "m": 2,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 63,
+            "median_mcc_at_best_m": 0.844,
+            "mcc_by_m": {
+              "1": 0.8392,
+              "2": 0.844,
+              "3": 0.8435,
+              "5": 0.8404,
+              "8": 0.8371,
+              "12": 0.8304
+            },
+            "n_rows_used": 1500
+          },
+          "function_call": {
+            "m": 12,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 583,
+            "median_mcc_at_best_m": 0.8605,
+            "mcc_by_m": {
+              "1": 0.8562,
+              "2": 0.8543,
+              "3": 0.8514,
+              "5": 0.8562,
+              "8": 0.859,
+              "12": 0.8605
+            },
+            "n_rows_used": 1500
+          },
+          "entropy": {
+            "m": 1,
+            "tau": 0.1,
+            "delta": 0.05,
+            "k": 40,
+            "median_mcc_at_best_m": 0.853,
+            "mcc_by_m": {
+              "1": 0.853,
+              "2": 0.847,
+              "3": 0.847,
+              "5": 0.8364,
+              "8": 0.8364,
+              "12": 0.8364
+            },
+            "n_rows_used": 1500
+          }
+        }
+      },
+      "outputs": [
+        "results/p17/t31_ablation_null_ext.csv",
+        "results/p17/t31_ablation_null_ext_summary.csv"
+      ],
+      "timestamp_utc": "2026-10-03T19:01:59.222805+00:00",
+      "git_commit": "2bfb1e8a763f435a9973b7c1f07466d7e4309770",
+      "used_for_model_selection": false,
+      "notes": "Control only; nothing selected from it. Observed values read from frozen T2/P6.5 files."
+    },
+    {
+      "name": "t33_moreira_ensemble",
+      "run_index": 1,
+      "purpose": "Peer review M10: the benchmark authors' detector (soft-voting LR + RF + XGB, Table C.1 hyperparameters, combined features without 3-gram) reproduced with the published per-family DNRF protocol on the 15 test families, scored on the pooled official test set, and a benign-only batch test on the same representation.",
+      "config_used": {
+        "representation": "dataset/CSVs/Combined/combined_without_3gram.csv",
+        "repeats": 10,
+        "lofo_repeats": 3,
+        "n_perm": 200,
+        "LR": "C=20,max_iter=180,l2,liblinear",
+        "RF": "n_estimators=125,max_features=sqrt",
+        "XGB": "gbtree,colsample_bytree=0.7,lr=0.1,max_depth=6,n_estimators=200,hist"
+      },
+      "outputs": [
+        "results/p17/t33_summary.csv",
+        "results/m3_posthoc/t33_predictions.csv"
+      ],
+      "timestamp_utc": "2026-10-04T07:32:42.231114+00:00",
+      "git_commit": "2bfb1e8a763f435a9973b7c1f07466d7e4309770",
+      "used_for_model_selection": false,
+      "notes": "Reproduction of a published detector; not used for model selection."
+    },
+    {
+      "name": "t36_within_source_batch",
+      "run_index": 1,
+      "purpose": "Second review, Major 4: benign-only batch test (Table 6 estimators) within one benign source (PortableApps / installer / other, by file name), removing the difference in source composition between the two partitions.",
+      "config_used": {
+        "views": [
+          "header",
+          "entropy",
+          "imported_dll",
+          "function_call"
+        ],
+        "sources": [
+          "portableapps",
+          "installer",
+          "other"
+        ],
+        "source_labels": "results/p18/t35_benign_sources.csv",
+        "classifiers": [
+          "rf",
+          "logreg"
+        ],
+        "folds": 5,
+        "seed": 0,
+        "n_perm": 200,
+        "estimator": "effdim.audit.benign_batch_separability"
+      },
+      "outputs": [
+        "results/p18/t36_within_source_batch.csv"
+      ],
+      "timestamp_utc": "2026-10-09T14:21:04.695442+00:00",
+      "git_commit": "2bfb1e8a763f435a9973b7c1f07466d7e4309770",
+      "used_for_model_selection": false,
+      "notes": "Benign rows only; no detector, no family label. Not used for model selection."
+    }
+  ],
+  "manifest_version": 2
+}

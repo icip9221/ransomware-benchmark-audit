@@ -1,0 +1,6 @@
+quantity,value
+"median recall change (holdout - LOFO), 20 configurations",-0.1505194805194805
+"median FPR change (holdout - LOFO), 20 configurations",0.01683009031291339
+configurations with FPR change > recall loss,4.0
+"Spearman rho, FPR change vs view batch AUROC (descriptive, 4 distinct views)",0.3532815268689087
+Spearman p (nominal),0.1265237466365434

@@ -1,0 +1,21 @@
+statistic,value
+n_cells (view x model x family),300.0
+headline: median over cells of per-family median,0.992853
+median pooled AUROC over cells,0.912469
+pooled-to-per-family gap (median),0.080384
+per-family AUROC: min,0.087368
+per-family AUROC: 5th percentile,0.526719
+per-family AUROC: 25th percentile,0.915615
+per-family AUROC: median,0.987799
+fraction of cells with AUROC < 0.99,0.53
+count of cells with AUROC < 0.99,159.0
+fraction of cells with AUROC < 0.95,0.353333
+count of cells with AUROC < 0.95,106.0
+fraction of cells with AUROC < 0.9,0.22
+count of cells with AUROC < 0.9,66.0
+fraction of cells with AUROC < 0.8,0.126667
+count of cells with AUROC < 0.8,38.0
+fraction of cells with AUROC < 0.7,0.086667
+count of cells with AUROC < 0.7,26.0
+fraction of cells with AUROC < 0.5,0.046667
+count of cells with AUROC < 0.5,14.0

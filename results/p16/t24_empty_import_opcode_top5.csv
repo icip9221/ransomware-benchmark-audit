@@ -1,0 +1,46 @@
+view,group,rank,ngram,mean_share
+3gram,empty_import_ransomware,1,mov mov mov,0.10708200324407657
+3gram,empty_import_ransomware,2,int int int,0.09199192222572428
+3gram,empty_import_ransomware,3,add add add,0.08993031150677794
+3gram,empty_import_ransomware,4,push push push,0.03164395064322793
+3gram,empty_import_ransomware,5,push push call,0.02132763208129318
+3gram,other_ransomware,1,add add add,0.14196426153542427
+3gram,other_ransomware,2,mov mov mov,0.05923616273460236
+3gram,other_ransomware,3,int int int,0.029611764475285945
+3gram,other_ransomware,4,dec mov dec,0.0230243012001329
+3gram,other_ransomware,5,mov dec mov,0.017762524726438973
+3gram,benign,1,add add add,0.10848010323933442
+3gram,benign,2,mov mov mov,0.018445226526321103
+3gram,benign,3,db db db,0.012496921697383276
+3gram,benign,4,push push push,0.01003985377659277
+3gram,benign,5,mov dec mov,0.007212517285932175
+4gram,empty_import_ransomware,1,int int int int,0.12884824099621345
+4gram,empty_import_ransomware,2,add add add add,0.12149964007873863
+4gram,empty_import_ransomware,3,mov mov mov mov,0.11611228613631498
+4gram,empty_import_ransomware,4,std std std std,0.019815060333252737
+4gram,empty_import_ransomware,5,push push push call,0.01866033396973341
+4gram,other_ransomware,1,add add add add,0.18066250775720605
+4gram,other_ransomware,2,mov mov mov mov,0.05923378230461394
+4gram,other_ransomware,3,int int int int,0.03948750871519568
+4gram,other_ransomware,4,dec mov dec mov,0.020917480842935664
+4gram,other_ransomware,5,mov dec mov dec,0.014930909991912811
+4gram,benign,1,add add add add,0.2664401784999501
+4gram,benign,2,db db db db,0.023720387462862556
+4gram,benign,3,mov mov mov mov,0.018010987367260374
+4gram,benign,4,push push push push,0.011912934336232948
+4gram,benign,5,push push push call,0.007777800990440564
+5gram,empty_import_ransomware,1,add add add add add,0.1645916762081233
+5gram,empty_import_ransomware,2,int int int int int,0.1533135124337367
+5gram,empty_import_ransomware,3,mov mov mov mov mov,0.1443332947926512
+5gram,empty_import_ransomware,4,ret int int int int,0.018264532181778106
+5gram,empty_import_ransomware,5,pop ret int int int,0.014537086813826192
+5gram,other_ransomware,1,add add add add add,0.2272895136724924
+5gram,other_ransomware,2,mov mov mov mov mov,0.06411090448010466
+5gram,other_ransomware,3,int int int int int,0.04829682192500782
+5gram,other_ransomware,4,dec mov dec mov dec,0.0185632711467029
+5gram,other_ransomware,5,mov dec mov dec mov,0.015004447711284641
+5gram,benign,1,add add add add add,0.4135661767958312
+5gram,benign,2,db db db db db,0.03362652672474485
+5gram,benign,3,mov mov mov mov mov,0.013270769587944133
+5gram,benign,4,push push push push push,0.008992641026699907
+5gram,benign,5,pop pop pop pop pop,0.008425135318283537

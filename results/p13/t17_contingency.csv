@@ -1,0 +1,5 @@
+split,class,has_imports,no_imports
+train,ransomware,975,48
+train,goodware,1130,4
+test,ransomware,337,48
+test,goodware,133,0

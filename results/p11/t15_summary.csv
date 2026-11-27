@@ -1,0 +1,10 @@
+quantity,value
+Threshold-free: pooled AUROC (median over 20 configs),0.9124694854018162
+Threshold-free: median per-family AUROC,0.9928530116500042
+Threshold-free: macro per-family AUROC,0.9193711207066879
+Threshold-free: worst per-family AUROC,0.44839213418160795
+RANKING gap (per-family minus pooled AUROC),0.05018015818767696
+Fixed-threshold: pooled MCC at the deployed threshold,0.6488058598438551
+Fixed-threshold: pooled MCC at the oracle pooled threshold,0.6933410186835163
+CALIBRATION gain from moving the single threshold (oracle - deployed),0.029517418932503203
+"PER-FAMILY THRESHOLD gain (own threshold - deployed), median over families",0.13159305081609304

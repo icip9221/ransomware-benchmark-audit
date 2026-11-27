@@ -1,0 +1,5 @@
+view,rows,unique_signatures,pct_unique_rows,rows_in_dup_clusters,dup_clusters,largest_cluster,all_zero_rows,clusters_span_train_test,test_rows_seen_in_train,test_rw_rows_seen_in_train,test_bn_rows_seen_in_train,clusters_span_rw_families,clusters_span_labels,rows_in_mixed_label_clusters,clusters_span_benign_batches,pct_train_rw_sig_in_other_train_family
+header,2675,2132,79.70093457943925,710,167,45,0,1,1,0,1,0,0,0,1,0.0
+entropy,2675,2658,99.3644859813084,26,9,7,0,0,0,0,0,0,0,0,0,0.0
+imported_dll,2675,900,33.64485981308411,1940,165,255,100,17,263,174,89,23,9,624,8,46.9208211143695
+function_call,2675,1375,51.401869158878505,1491,191,100,100,15,145,69,76,6,5,237,13,9.090909090909092

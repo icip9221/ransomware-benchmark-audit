@@ -1,0 +1,7 @@
+quantity,point,ci_lo,ci_hi
+"median paired LOFO-minus-holdout gap, mcc",0.22646961297831142,0.03012240878132177,0.3374452543577423
+median holdout mcc across configurations,0.6488058598438551,0.48799457246680106,0.8448693268693076
+configurations with positive mcc gap (of 20),19.0,13.0,20.0
+"median paired LOFO-minus-holdout gap, auroc",0.07441898454859047,0.011939833821309594,0.10876863212148397
+median holdout auroc across configurations,0.9124694854018162,0.873785560624606,0.9796497507554384
+configurations with positive auroc gap (of 20),20.0,15.0,20.0

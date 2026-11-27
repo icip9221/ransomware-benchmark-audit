@@ -1,0 +1,8 @@
+quantity,median,n
+Leg A: per-family minus pooled AUROC (training fixed at 10 families),0.010525,400
+"Leg A: per-family minus pooled MCC (prior-confounded, for reference)",0.148717,400
+Leg B: AUROC with 10 training families minus 24 (same held family),-0.0001,400
+Leg B: MCC with 10 training families minus 24 (same held family),0.022995,400
+Holdout: per-family minus pooled AUROC (the quantity to decompose),0.050058,20
+"Holdout gap, unpaired (difference of medians) — superseded, kept for traceability",0.080384,20
+Share of the holdout gap attributable to pooling alone,0.210253,400

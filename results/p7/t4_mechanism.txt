@@ -1,0 +1,30 @@
+[imported_dll] all-zero train rows: 52 (RW 48, GW 4)
+depth-2 decision tree on full train:
+|--- msvcrt.dll <= 0.50
+|   |--- comctl32.dll <= 0.50
+|   |   |--- weights: [183.00, 966.00] class: 1
+|   |--- comctl32.dll >  0.50
+|   |   |--- weights: [186.00, 32.00] class: 0
+|--- msvcrt.dll >  0.50
+|   |--- netapi32.dll <= 0.50
+|   |   |--- weights: [754.00, 12.00] class: 0
+|   |--- netapi32.dll >  0.50
+|   |   |--- weights: [11.00, 13.00] class: 1
+
+  rf (with empties): P(ransomware | all-zero vector) = 0.924; tree-depth-2 (with empties) predicts 1
+  rf (without empties): P(ransomware | all-zero vector) = 0.790; tree-depth-2 (without empties) predicts 1
+[function_call] all-zero train rows: 52 (RW 48, GW 4)
+depth-2 decision tree on full train:
+|--- _initterm <= 0.50
+|   |--- setbkmode <= 0.50
+|   |   |--- weights: [113.00, 989.00] class: 1
+|   |--- setbkmode >  0.50
+|   |   |--- weights: [188.00, 22.00] class: 0
+|--- _initterm >  0.50
+|   |--- __current_exception_context <= 0.50
+|   |   |--- weights: [833.00, 7.00] class: 0
+|   |--- __current_exception_context >  0.50
+|   |   |--- weights: [0.00, 5.00] class: 1
+
+  rf (with empties): P(ransomware | all-zero vector) = 0.924; tree-depth-2 (with empties) predicts 1
+  rf (without empties): P(ransomware | all-zero vector) = 0.925; tree-depth-2 (without empties) predicts 1

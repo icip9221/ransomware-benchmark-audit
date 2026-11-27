@@ -1,0 +1,51 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.env/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Operating System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Large dataset files (must be downloaded separately)
+dataset/CSVs/Individual/*.csv
+dataset/CSVs/Combined/*.csv
+dataset/bodmas/*.npz
+dataset/bodmas/*.csv
+!dataset/README.md
+
+# Cache and temporary output
+data_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# IDE / Editor configuration
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Regenerated outputs: report_figures.py output (figures/v2/), per-RQ working figures
+# (the paper figures are figures/fig_*)
+# and the timestamped copies effdim.experiment.ResultsWriter writes when a target exists
+figures/fig[0-9]*
+figures/v2/
+results/**/*_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9].csv

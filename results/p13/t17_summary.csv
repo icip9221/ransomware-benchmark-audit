@@ -1,0 +1,18 @@
+quantity,value
+Held-out goodware with no import table,0.0
+Held-out ransomware with no import table,48.0
+Training ransomware with no import table,48.0
+Training goodware with no import table,4.0
+Precision of 'no imports => ransomware' on TRAIN,0.9230769230769231
+Precision of the same rule on TEST (no counterexample exists),1.0
+"Median recall over configs, import-less samples",0.9713541666666667
+"Median recall over configs, covariate-matched ransomware",0.8928571428571428
+"Median recall over configs, remaining ransomware",0.7857954545454545
+Configs (of 160) with recall 1.0 on the import-less samples,82.0
+"Paired recall gap, import-less minus remaining ransomware (median over the 20 view x model cells)",0.13132102272727275
+"Paired recall gap, import-less minus covariate-matched ransomware",0.0345982142857143
+"Share of the gap explained by size, entropy and section structure",0.7365371243143011
+"Unpaired gap vs remaining (difference of medians) — superseded, kept for traceability",0.18555871212121222
+Unpaired gap vs matched (difference of medians) — superseded,0.07849702380952395
+Distinct matched controls backing the 48 pairs,7.0
+Times the most-reused matched control is used,29.0

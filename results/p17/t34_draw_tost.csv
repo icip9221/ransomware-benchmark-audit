@@ -1,0 +1,3 @@
+contrast,unit,n,mean,ci90_lo,ci90_hi,p_tost,equivalent
+training diversity (10 vs 24 families),family draw,20,-0.008028830000000002,-0.012315406967465425,-0.0037422530325345827,5.830907156914048e-05,True
+pooling (separate minus pooled),family draw,20,0.019549735,0.017472731171137384,0.021626738828862613,0.3559611648291988,False

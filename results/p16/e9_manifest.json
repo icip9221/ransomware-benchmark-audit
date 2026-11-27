@@ -1,0 +1,49 @@
+{
+  "commit": "9ee7b37e21a5067f024af453590a505d6d022111",
+  "timestamp_utc": "2026-09-23T03:09:08.069222+00:00",
+  "seed": 20260923,
+  "train_window": [
+    "2019-08-01",
+    "2020-01-01"
+  ],
+  "test_window": [
+    "2020-03-01",
+    "2020-10-01"
+  ],
+  "min_family": 20,
+  "cap": 500,
+  "benign_cap": 8000,
+  "models": [
+    "rf",
+    "lightgbm",
+    "logreg"
+  ],
+  "n_seeds": 3,
+  "common_prior": 0.09348441926345609,
+  "lofo_max_families": 40,
+  "lkfo": true,
+  "batch_matched_n": 634,
+  "batch_perm": 200,
+  "meta": {
+    "n_big_families": 132,
+    "n_new_families": 10,
+    "new_families": [
+      "agentp",
+      "ashify",
+      "cosmicduke",
+      "kwbot",
+      "lokibot",
+      "mintluks",
+      "qakbot",
+      "senta",
+      "sillywnse",
+      "ymacco"
+    ],
+    "n_shared_families_S3": 54,
+    "benign_train_window": 20597,
+    "benign_test_window": 36185
+  },
+  "wall_minutes": 211.22324874664966,
+  "n_holdout_fits": 70,
+  "n_lofo_fits": 480
+}

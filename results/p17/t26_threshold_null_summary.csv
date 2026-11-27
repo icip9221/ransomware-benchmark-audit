@@ -1,0 +1,8 @@
+quantity,value,lo,hi,p
+"observed: own-threshold gain (T15, 15 families)",0.13159305081609304,,,
+"observed: shared pooled-oracle threshold, same per-family estimand",0.0,,,
+permutation null: own-threshold gain,0.09885265859168041,0.08457683343005205,0.12018873532336036,0.001998001998001998
+observed minus null median,0.032740392224412634,,,
+split-half: own gain in-sample on A (families n>=10),0.10513308341035227,0.0,0.1579131706881909,
+split-half: own gain out-of-sample on B,0.09018883956759728,0.0324625901175382,0.1368700339542994,
+split-half: shared gain out-of-sample on B,-0.013277914443620642,-0.1223711404199065,0.0,
