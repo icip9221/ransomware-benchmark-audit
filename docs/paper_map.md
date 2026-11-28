@@ -134,14 +134,14 @@ phase N.
 
 ### Main-text figures
 
-The ten figures of the submitted manuscript were drawn from the stored result files listed below with plotting code that is not part of this repository; the table gives, for each figure, the result files it plots and the scripts that computed those values. Figures 1 and 3 are schematic diagrams and plot no data. `report_figures.py` draws earlier versions of several of these plots, and the supplementary Figures S1–S5 exactly as submitted, into `figures/` (PDF and PNG).
+The ten figures of the submitted manuscript were drawn from the stored result files listed below with plotting code that is not part of this repository; the table gives, for each figure, the result files it plots and the scripts that computed those values. The values annotated on the figures match these files. Figures 1 and 3 are schematic diagrams and plot no data. `report_figures.py` draws earlier versions of several of these plots, and the supplementary Figures S1–S5 exactly as submitted, into `figures/` (PDF and PNG).
 
 | Figure | Content | Result file(s) plotted | Values computed by |
 |---|---|---|---|
 | 1 | Evaluation protocols positioned by test-family novelty and batch control (schematic) | — | — |
 | 2 | (a) Benign software sources by partition; (b, c) benign-only batch AUROC per view for random forest and logistic regression, on all benign files and within each source, with the permutation null | `results/p18/t35_benign_source_counts.csv`, `results/p7/t5_batch_null.csv`, `results/p18/t36_within_source_batch.csv` | `review2_quantities.py`, `rq3_batch_null_and_debug_ablation.py`, `rq3_within_source_batch.py` |
 | 3 | Data partitions and workflow across RQ1–RQ6 (schematic) | — | — |
-| 4 | Feature selection against no selection under LOFO: significant family-level contrasts per selector (a) and per view (b) | `results/p17/t30_m1_two_levels.csv`, `results/p17/t30_table2.csv` | `pipeline_lofo_m1.py`, `rq1_selector_first_primary.py` |
+| 4 | Feature selection against no selection under LOFO: significant family-level contrasts per selector (a) and per view (b); the combined-view row of (b) comes from the original selector runs | `results/p17/t30_m1_two_levels.csv`, `results/p17/t30_table2.csv`; combined-view row `results/p7/t3_stats_two_levels.csv` | `pipeline_lofo_m1.py`, `rq1_selector_first_primary.py`; combined-view row `rq1_selector_stats_two_levels.py` |
 | 5 | Dead-on-test columns against the 518-file training-sample nulls | `results/e1_taxonomy.csv`, `results/p17/t25_dead_null_summary.csv` | `rq1_feature_taxonomy.py`, `rq1_dead_feature_sample_size_null.py` |
 | 6 | (a) LOFO-minus-holdout gap per configuration, split at leave-fifteen-families-out; (b) recall and FPR shift | `results/p18/t35_k15_gap.csv`, `results/p18/t35_recall_fpr.csv` | `review2_quantities.py` |
 | 7 | (a) Per-family holdout recall for three configurations; (b) per-family AUROC over the twenty configurations | `results/p6/p64_per_family_full.csv`, `results/p8/t11_per_family_auroc.csv` | `rq1_per_family_recall_full.py`, `rq2_per_family_auroc.py` |
